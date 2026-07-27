@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You ❤</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<style>
+/* ============ RESET & BASE ============ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  -webkit-font-smoothing: antialiased;
+  touch-action: none;
+}
+
+/* ============ PAGE SYSTEM ============ */
+.page {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  display: none;
+  z-index: 1;
+}
+.page.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  animation: pageIn 0.5s ease-out forwards;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ============ BG IMAGE (shared) ============ */
+.bg-image {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=80') center/cover no-repeat;
+  filter: blur(8px);
+  transform: scale(1.1);
+}
+
+/* ============ ENVELOPE PAGE ============ */
+#page-envelope {
+  background: linear-gradient(135deg, #f8c8d4, #f0a0b8, #e880a0);
+}
+#page-envelope .bg-image {
+  filter: blur(6px) brightness(0.5);
+}
+
+/* ============ MAROON PAGES (all others) ============ */
+.maroon-bg {
+  background: #5C1A2B;
+}
+.maroon-bg .bg-image {
+  filter: blur(10px) brightness(0.35);
+}
+.maroon-bg .dark-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.35);
+}
+
+/* ============ ENVELOPE STYLES ============ */
+.envelope-wrapper {
+  position: relative;
+  z-index: 10;
+  cursor: pointer;
+}
+.envelope-body {
+  width: 200px; height: 140px;
+  background: linear-gradient(145deg, #f8c8d4, #e8a0b4);
+  border: 2px solid #d4889a;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  transition: transform 0.3s;
+}
+.envelope-wrapper:hover .envelope-body {
+  transform: scale(1.05);
+}
+.envelope-flap {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, #f0b0c0, #e098aa);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+  transform-origin: top center;
+}
+.envelope-letter {
+  position: absolute;
+  top: 6px; left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 80px;
+  background: white;
+  border-radius: 6px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.6s, opacity 0.6s;
+}
+.envelope-letter span {
+  color: #999;
+  font-size: 11px;
+  font-style: italic;
+}
+.heart-btn {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.95);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 25px rgba(0,0,0,0.3);
+  z-index: 5;
+  animation: heartPulse 1.5s ease-in-out infinite;
+  transition: transform 0.2s;
+}
+.heart-btn:hover { transform: translate(-50%, -50%) scale(1.15); }
+.heart-btn:active { transform: translate(-50%, -50%) scale(0.9); }
+.heart-btn svg { width: 28px; height: 28px; }
+@keyframes heartPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.2); }
+}
+.tap-hint {
+  position: absolute;
+  bottom: 50px;
+  color: rgba(255,255,255,0.5);
+  font-size: 11px;
+  font-style: italic;
+  letter-spacing: 3px;
+  animation: hintFade 2s ease-in-out infinite;
+  z-index: 10;
+}
+@keyframes hintFade {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
+/* ============ PARTICLES ============ */
+.particles {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  animation: particleFloat 4s ease-in-out infinite;
+}
+@keyframes particleFloat {
+  0% { transform: translateY(0) translateX(0); opacity: 0.15; }
+  50% { transform: translateY(-25px) translateX(5px); opacity: 0.4; }
+  100% { transform: translateY(0) translateX(0); opacity: 0.15; }
+}
+
+/* ============ WELCOME PAGE ============ */
+.welcome-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 0 24px;
+  text-align: center;
+}
+.welcome-line {
+  width: 60px; height: 4px;
+  background: linear-gradient(90deg, transparent, rgba(249,168,212,0.6), transparent);
+}
+.welcome-content h1 {
+  color: white;
+  font-weight: 300;
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
+  letter-spacing: 2px;
+  line-height: 1.8;
+}
+.welcome-content h1 em {
+  color: rgba(253,205,211,0.8);
+  font-style: italic;
+}
+.click-btn {
+  margin-top: 12px;
+  padding: 12px 36px;
+  border-radius: 50px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: transparent;
+  color: rgba(255,255,255,0.9);
+  font-family: 'Georgia', serif;
+  font-size: 13px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.click-btn:hover {
+  border-color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.05);
+}
+
+/* ============ BACK BUTTON ============ */
+.back-btn {
+  position: absolute;
+  top: 20px; left: 20px;
+  z-index: 20;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: white;
+}
+.back-btn:hover {
+  background: rgba(0,0,0,0.5);
+  transform: scale(1.1);
+}
+.back-btn svg { width: 20px; height: 20px; }
+
+/* ============ MENU PAGE ============ */
+.menu-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+  padding: 0 24px;
+  max-width: 360px;
+  width: 100%;
+}
+.menu-title {
+  text-align: center;
+}
+.menu-title h2 {
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  font-style: italic;
+}
+.menu-title-bar {
+  width: 48px; height: 2px;
+  background: rgba(255,255,255,0.3);
+  margin: 12px auto 0;
+}
+.menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  color: inherit;
+}
+.menu-item:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.2);
+  transform: scale(1.03);
+}
+.menu-item:active { transform: scale(0.97); }
+.menu-icon {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.menu-icon svg { width: 26px; height: 26px; color: white; }
+.menu-icon.flower-icon { font-size: 28px; }
+.menu-label { color: white; font-size: 1.1rem; font-weight: 300; }
+.menu-emoji { margin-left: auto; font-size: 1.5rem; }
+.icon-rose { background: linear-gradient(135deg, #fda4af, #f87171); }
+.icon-amber { background: linear-gradient(135deg, #fcd34d, #eab308); }
+.icon-pink { background: linear-gradient(135deg, #f9a8d4, #fb7185); }
+
+/* ============ PHOTOS / MESSAGE PAGE ============ */
+.page-inner {
+  position: relative;
+  z-index: 10;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.page-inner h2 {
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+.message-layout {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 20px;
+  width: 100%;
+  max-width: 580px;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .message-layout { flex-direction: row; }
+}
+.polaroid-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1;
+  width: 100%;
+}
+.polaroid {
+  background: white;
+  padding: 6px;
+  border-radius: 4px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  transition: transform 0.3s;
+}
+.polaroid:hover { transform: scale(1.05) rotate(0deg) !important; }
+.polaroid img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+}
+.polaroid-footer {
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ccc;
+  font-size: 10px;
+}
+.envelope-red {
+  width: 100%;
+  max-width: 280px;
+  background: linear-gradient(145deg, #d4374e, #b82d42);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  padding: 8px 20px 24px;
+  flex-shrink: 0;
+}
+.envelope-red-flap {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 16px;
+  background: linear-gradient(180deg, #e0485e, #d4374e);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+}
+.envelope-red-heart {
+  position: absolute;
+  top: 4px; right: 16px;
+  color: rgba(255,255,255,0.2);
+  font-size: 18px;
+}
+.letter-white {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-top: 8px;
+  transform: rotate(-1deg);
+}
+.letter-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.letter-header svg { width: 14px; height: 14px; color: #f87171; }
+.letter-header span {
+  color: #f87171;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.letter-text {
+  color: #374151;
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 300;
+  white-space: pre-line;
+}
+
+/* ============ FLOWER PAGE ============ */
+.flower-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 680px;
+}
+@media (min-width: 768px) {
+  .flower-layout { flex-direction: row; }
+}
+.messages-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  width: 100%;
+}
+.msg-card {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: transform 0.3s, opacity 0.5s;
+}
+.msg-card:hover { background: rgba(255,255,255,0.12); }
+.msg-card p {
+  color: rgba(255,255,255,0.85);
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.6;
+  font-style: italic;
+}
+.msg-card.right { text-align: left; }
+.msg-card.left { text-align: right; }
+.bouquet-center {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bouquet-wrap {
+  animation: bouquetSway 5s ease-in-out infinite;
+}
+@keyframes bouquetSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+.bouquet-stem {
+  width: 140px; height: 170px;
+  background: linear-gradient(180deg, transparent 0%, #c4a265 20%, #b8955a 100%);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.bouquet-flowers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -8px;
+}
+.bouquet-flowers .big { font-size: 60px; }
+.bouquet-flowers .row1 {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: -4px;
+}
+.bouquet-flowers .row1 span { font-size: 14px; opacity: 0.7; }
+.bouquet-flowers .leaf { font-size: 10px; color: #86efac; }
+.bouquet-flowers .row2 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: -2px;
+}
+.bouquet-flowers .row2 .small { font-size: 12px; opacity: 0.6; }
+.bouquet-flowers .row2 .l2 { font-size: 10px; color: #bbf7d0; }
+.bouquet-ribbon {
+  width: 72px; height: 4px;
+  background: rgba(255,255,255,0.8);
+  border-radius: 2px;
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bouquet-ribbon-tails {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+.ribbon-tail {
+  width: 12px; height: 20px;
+  border: 2px solid rgba(255,255,255,0.8);
+  border-top: none;
+}
+.ribbon-tail.l { border-right: none; border-radius: 0 0 0 100%; }
+.ribbon-tail.r { border-left: none; border-radius: 0 0 100% 0; }
+.with-love {
+  color: rgba(253,230,138,0.7);
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+/* ============ MEMORIES PAGE ============ */
+.memories-inner {
+  position: relative;
+  z-index: 10;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 16px 8px;
+}
+.memories-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.memories-header svg { width: 20px; height: 20px; color: #f9a8d4; }
+.memories-header h2 {
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  font-style: italic;
+}
+.memories-bar {
+  width: 48px; height: 2px;
+  background: rgba(255,255,255,0.3);
+  margin-bottom: 12px;
+}
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 600px;
+  flex: 1;
+  align-content: center;
+}
+.photo-cell {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  border: 2px solid rgba(255,255,255,0.1);
+  cursor: pointer;
+  transition: all 0.3s;
+  aspect-ratio: 1;
+}
+.photo-cell:hover {
+  border-color: rgba(255,255,255,0.3);
+  transform: scale(1.08) rotate(0deg) !important;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+}
+.photo-cell img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s;
+}
+.photo-cell:hover img { transform: scale(1.1); }
+
+/* ============ LIGHTBOX ============ */
+.lightbox {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  cursor: pointer;
+}
+.lightbox.active { display: flex; }
+.lightbox-inner {
+  position: relative;
+  max-width: 500px;
+  width: 100%;
+  animation: lbIn 0.3s ease-out;
+}
+@keyframes lbIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.lightbox-inner img {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.lightbox-close {
+  position: absolute;
+  top: -10px; right: -10px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  transition: background 0.3s;
+}
+.lightbox-close:hover { background: rgba(255,255,255,0.4); }
+.lightbox-close svg { width: 14px; height: 14px; }
+
+/* ============ MUSIC BUTTON ============ */
+.music-btn {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 50;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  border: 2px solid rgba(255,255,255,0.2);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+  color: white;
+}
+.music-btn.active { display: flex; }
+.music-btn:hover { transform: scale(1.1); }
+.music-btn:active { transform: scale(0.9); }
+.music-btn svg { width: 24px; height: 24px; }
+.music-btn .music-icon { animation: musicBob 2s ease-in-out infinite; }
+@keyframes musicBob {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(15deg); }
+  75% { transform: rotate(-15deg); }
+}
+.music-player {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 50;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 16px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.1);
+  overflow: hidden;
+  display: none;
+}
+.music-player.active { display: block; }
+.music-player-close {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(255,255,255,0.6);
+  z-index: 5;
+  transition: all 0.3s;
+}
+.music-player-close:hover { background: rgba(255,255,255,0.2); color: white; }
+.music-player-close svg { width: 12px; height: 12px; }
+.music-player iframe {
+  border: none;
+  border-radius: 16px;
+}
+
+/* ============ ANIMATIONS ============ */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+@keyframes fadeInUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== PAGE 1: ENVELOPE ========== -->
+<div id="page-envelope" class="page active">
+  <div class="bg-image"></div>
+  <div class="particles" id="particles"></div>
+  <div class="envelope-wrapper" id="envelope-wrapper">
+    <div class="envelope-body">
+      <div class="envelope-flap"></div>
+      <div class="envelope-letter" id="envelope-letter"><span>Open me...</span></div>
+    </div>
+    <button class="heart-btn" id="heart-btn">
+      <svg viewBox="0 0 24 24" fill="#f87171" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+    </button>
+  </div>
+  <div class="tap-hint">tap to open</div>
+</div>
+
+<!-- ========== PAGE 2: WELCOME ========== -->
+<div id="page-welcome" class="page maroon-bg">
+  <div class="bg-image"></div>
+  <div class="dark-overlay"></div>
+  <div class="welcome-content">
+    <div class="welcome-line"></div>
+    <h1><em>Dortyy</em></h1>
+    <div class="welcome-line"></div>
+    <button class="click-btn" onclick="showPage('menu')">click here</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 3: MENU ========== -->
+<div id="page-menu" class="page maroon-bg">
+  <div class="bg-image"></div>
+  <div class="dark-overlay"></div>
+  <div class="menu-content">
+    <div class="menu-title">
+      <h2>These are for you</h2>
+      <div class="menu-title-bar"></div>
+    </div>
+    <div class="menu-items">
+      <div class="menu-item" onclick="showPage('photos')">
+        <div class="menu-icon icon-rose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </div>
+        <span class="menu-label">Message</span>
+        <span class="menu-emoji">💌</span>
+      </div>
+      <div class="menu-item" onclick="showPage('flower')">
+        <div class="menu-icon icon-amber flower-icon">🌻</div>
+        <span class="menu-label">Flower</span>
+        <span class="menu-emoji">🌻</span>
+      </div>
+      <div class="menu-item" onclick="showPage('memories')">
+        <div class="menu-icon icon-pink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+        <span class="menu-label">Memories</span>
+        <span class="menu-emoji">📁</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 4: PHOTOS / MESSAGE ========== -->
+<div id="page-photos" class="page maroon-bg">
+  <div class="bg-image"></div>
+  <div class="dark-overlay"></div>
+  <button class="back-btn" onclick="showPage('menu')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+  </button>
+  <div class="page-inner">
+    <h2 class="fade-in-up">Our Moments</h2>
+    <div class="message-layout">
+      <div class="envelope-red fade-in-up" style="animation-delay:0.3s">
+        <div class="envelope-red-flap"></div>
+        <span class="envelope-red-heart">♥</span>
+        <div class="letter-white">
+          <div class="letter-header">
+            <svg viewBox="0 0 24 24" fill="#f87171" stroke="#f87171" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span>A NOTE FOR YOU</span>
+          </div>
+          <p class="letter-text">akhoyaa menaa (b el e 3lshan mtt3sbsh 3liaa 3lshan ana ghlbana)
+
+enta bgd tstahl kol haga helwa (علشان كدا طلعتلك انا)
+
+bgd ana mhzoza eny 3rftk w el relationship ethwlt mn sohab l ekhwat l drairr</p>
+        </div>
+      </div>
+      <div class="polaroid-grid">
+        <div class="polaroid fade-in-up" style="animation-delay:0.15s;transform:rotate(-2deg)">
+          <img src="photo1.jpg" alt="Memory 1">
+          <div class="polaroid-footer">❤</div>
+        </div>
+        <div class="polaroid fade-in-up" style="animation-delay:0.25s;transform:rotate(1.5deg)">
+          <img src="photo2.jpg" alt="Memory 2">
+          <div class="polaroid-footer">❤</div>
+        </div>
+        <div class="polaroid fade-in-up" style="animation-delay:0.35s;transform:rotate(2deg)">
+          <img src="photo3.jpg" alt="Memory 3">
+          <div class="polaroid-footer">❤</div>
+        </div>
+        <div class="polaroid fade-in-up" style="animation-delay:0.45s;transform:rotate(-1deg)">
+          <img src="photo4.jpg" alt="Memory 4">
+          <div class="polaroid-footer">❤</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 5: FLOWER ========== -->
+<div id="page-flower" class="page maroon-bg">
+  <div class="bg-image"></div>
+  <div class="dark-overlay"></div>
+  <button class="back-btn" onclick="showPage('menu')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+  </button>
+  <div class="page-inner">
+    <div class="flower-layout">
+      <div class="messages-col">
+        <div class="msg-card left fade-in-up" style="animation-delay:0.15s"><p>shokran 3la kol haga w shokran enk msthml kol el3bss daaa bs 3la albk zy el3slll</p></div>
+        <div class="msg-card left fade-in-up" style="animation-delay:0.3s"><p>akhoya elly bnngh swa w ns2t swaa ya 3mmm</p></div>
+        <div class="msg-card left fade-in-up" style="animation-delay:0.45s"><p>ركز ف الاغنيه كمان شوية علشان كلامها حقيقي</p></div>
+      </div>
+      <div class="bouquet-center fade-in-up" style="animation-delay:0.2s">
+        <div class="bouquet-wrap">
+          <div class="bouquet-stem">
+            <div class="bouquet-flowers">
+              <span class="big">🌻</span>
+              <div class="row1"><span>🌸</span><span class="leaf">🍀</span><span>🌸</span></div>
+              <div class="row2"><span class="l2">🍃</span><span class="small">🌸</span><span class="l2">🍃</span></div>
+            </div>
+            <div class="bouquet-ribbon"></div>
+            <div class="bouquet-ribbon-tails"><div class="ribbon-tail l"></div><div class="ribbon-tail r"></div></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="messages-col">
+        <div class="msg-card right fade-in-up" style="animation-delay:0.2s"><p>I cant imagine UNI without U</p></div>
+        <div class="msg-card right fade-in-up" style="animation-delay:0.35s"><p>Wkstyy w elly galtnyyy w elly mtl3 3en omyy m3ah ahooo</p></div>
+        <div class="msg-card right fade-in-up" style="animation-delay:0.5s"><p>shokraan tany 3la enk msthml elgnan bta3y akhoyaa walahy mlesh gherooo</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 6: MEMORIES ========== -->
+<div id="page-memories" class="page maroon-bg">
+  <div class="bg-image"></div>
+  <div class="dark-overlay"></div>
+  <button class="back-btn" onclick="showPage('menu')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+  </button>
+  <div class="memories-inner">
+    <div class="memories-header fade-in-up">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+      <h2>Memories</h2>
+    </div>
+    <div class="memories-bar fade-in-up" style="animation-delay:0.1s"></div>
+    <div class="photos-grid" id="photos-grid"></div>
+  </div>
+  <!-- Music Button -->
+  <button class="music-btn" id="music-btn" onclick="toggleMusic()">
+    <span class="music-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+  </button>
+  <!-- Music Player -->
+  <div class="music-player" id="music-player">
+    <button class="music-player-close" onclick="toggleMusic()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <iframe src="" id="music-iframe" width="300" height="170" allow="autoplay; encrypted-media" loading="lazy" allowfullscreen></iframe>
+  </div>
+</div>
+
+<!-- ========== LIGHTBOX ========== -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <button class="lightbox-close" onclick="closeLightbox()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img id="lightbox-img" src="" alt="Memory">
+  </div>
+</div>
+
+<script>
+// ===== CONFIG =====
+var PHOTO_URL = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=80';
+var SONG_URL = 'https://www.youtube.com/embed/GvnKzzY1x34?autoplay=1&rel=0';
+
+var GALLERY_PHOTOS = [
+  'mem1.jpg','mem2.jpg','mem3.jpg','mem4.jpg','mem5.jpg','mem6.jpg',
+  'mem7.jpg','mem8.jpg','mem9.jpg','mem10.jpg','mem11.jpg','mem12.jpg',
+  'mem13.jpg','mem14.jpg','mem15.jpg','mem16.jpg'
+];
+
+var PHOTO_TILTS = [-3, 2, -1.5, 2.5, -2, 3, -1, 2, -2.5, 1.5, -3, 2, -1.5, 3, -2, 1];
+
+// ===== CREATE PARTICLES =====
+(function() {
+  var container = document.getElementById('particles');
+  for (var i = 0; i < 15; i++) {
+    var p = document.createElement('div');
+    p.className = 'particle';
+    var size = 3 + Math.random() * 5;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = Math.random() * 100 + '%';
+    p.style.opacity = 0.15 + Math.random() * 0.25;
+    p.style.animationDuration = (3 + Math.random() * 4) + 's';
+    p.style.animationDelay = (Math.random() * 2) + 's';
+    container.appendChild(p);
+  }
+})();
+
+// ===== CREATE PHOTOS GRID =====
+(function() {
+  var grid = document.getElementById('photos-grid');
+  for (var i = 0; i < GALLERY_PHOTOS.length; i++) {
+    var cell = document.createElement('div');
+    cell.className = 'photo-cell fade-in-up';
+    cell.style.animationDelay = (0.1 + i * 0.06) + 's';
+    cell.style.transform = 'rotate(' + PHOTO_TILTS[i] + 'deg)';
+    cell.setAttribute('data-index', i);
+    cell.onclick = (function(idx) {
+      return function() { openLightbox(idx); };
+    })(i);
+    var img = document.createElement('img');
+    img.src = GALLERY_PHOTOS[i];
+    img.alt = 'Memory ' + (i + 1);
+    cell.appendChild(img);
+    grid.appendChild(cell);
+  }
+})();
+
+// ===== PAGE NAVIGATION =====
+var currentPage = 'envelope';
+var envelopeOpened = false;
+
+function showPage(id) {
+  var old = document.getElementById('page-' + currentPage);
+  var next = document.getElementById('page-' + id);
+  if (!next) return;
+  if (old) {
+    old.classList.remove('active');
+  }
+  next.classList.remove('active');
+  // Force reflow for animation
+  void next.offsetWidth;
+  next.classList.add('active');
+  currentPage = id;
+
+  // Show music button only on memories page
+  var mb = document.getElementById('music-btn');
+  if (id === 'memories') {
+    mb.classList.add('active');
+  } else {
+    mb.classList.remove('active');
+    closeMusicPlayer();
+  }
+}
+
+// ===== ENVELOPE OPEN =====
+var wrapper = document.getElementById('envelope-wrapper');
+var heartBtn = document.getElementById('heart-btn');
+var letter = document.getElementById('envelope-letter');
+
+heartBtn.addEventListener('click', function(e) {
+  e.stopPropagation();
+  if (envelopeOpened) return;
+  envelopeOpened = true;
+  // Animate letter out
+  letter.style.transform = 'translateX(-50%) translateY(-50px)';
+  letter.style.opacity = '0';
+  // Animate wrapper out
+  wrapper.style.transition = 'transform 0.8s ease-in-out, opacity 0.8s ease-in-out';
+  wrapper.style.transform = 'scale(0.8)';
+  wrapper.style.opacity = '0';
+  setTimeout(function() {
+    showPage('welcome');
+  }, 800);
+});
+
+// ===== LIGHTBOX =====
+function openLightbox(idx) {
+  var lb = document.getElementById('lightbox');
+  var img = document.getElementById('lightbox-img');
+  img.src = GALLERY_PHOTOS[idx];
+  lb.classList.add('active');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+}
+
+// ===== MUSIC =====
+var musicOpen = false;
+function toggleMusic() {
+  var btn = document.getElementById('music-btn');
+  var player = document.getElementById('music-player');
+  var iframe = document.getElementById('music-iframe');
+  if (!musicOpen) {
+    iframe.src = SONG_URL;
+    player.classList.add('active');
+    btn.classList.remove('active');
+    musicOpen = true;
+  } else {
+    closeMusicPlayer();
+  }
+}
+function closeMusicPlayer() {
+  var player = document.getElementById('music-player');
+  var btn = document.getElementById('music-btn');
+  var iframe = document.getElementById('music-iframe');
+  player.classList.remove('active');
+  iframe.src = '';
+  musicOpen = false;
+  if (currentPage === 'memories') {
+    btn.classList.add('active');
+  }
+}
+
+// ===== PREVENT SCROLLING =====
+document.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('scroll', function(e) {
+  window.scrollTo(0, 0);
+  document.body.scrollTop = 0;
+  document.documentElement.scrollTop = 0;
+});
+</script>
+</body>
+</html>
